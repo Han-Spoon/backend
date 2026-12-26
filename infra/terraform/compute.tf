@@ -209,6 +209,7 @@ resource "aws_ecr_repository" "app" {
 
   name                 = "${local.name_prefix}-${each.key}"
   image_tag_mutability = "IMMUTABLE"
+  force_delete         = true
 
   image_scanning_configuration { scan_on_push = true }
 }
@@ -286,7 +287,7 @@ resource "aws_autoscaling_group" "ecs" {
   name                = "${local.name_prefix}-asg"
   vpc_zone_identifier = [for s in aws_subnet.public : s.id]
 
-  min_size         = 1
+  min_size         = 0
   max_size         = 2
   desired_capacity = 1
 
@@ -295,7 +296,7 @@ resource "aws_autoscaling_group" "ecs" {
     version = "$Latest"
   }
 
-  protect_from_scale_in = true
+  protect_from_scale_in = false
 
   tag {
     key                 = "AmazonECSManaged"
@@ -314,7 +315,7 @@ resource "aws_ecs_capacity_provider" "ec2" {
 
   auto_scaling_group_provider {
     auto_scaling_group_arn         = aws_autoscaling_group.ecs.arn
-    managed_termination_protection = "ENABLED"
+    managed_termination_protection = "DISABLED"
 
     managed_scaling {
       status          = "ENABLED"

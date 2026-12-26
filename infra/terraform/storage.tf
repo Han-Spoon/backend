@@ -4,11 +4,8 @@ resource "random_id" "bucket_suffix" {
 }
 
 resource "aws_s3_bucket" "images" {
-  bucket = "${local.name_prefix}-images-${random_id.bucket_suffix.hex}"
-
-  lifecycle {
-    prevent_destroy = true
-  }
+  bucket        = "${local.name_prefix}-images-${random_id.bucket_suffix.hex}"
+  force_destroy = true
 }
 
 resource "aws_s3_bucket_versioning" "images" {
@@ -105,15 +102,10 @@ resource "aws_db_instance" "main" {
   backup_window           = "17:00-18:00"
   maintenance_window      = "sun:18:00-sun:19:00"
 
-  deletion_protection       = true
-  skip_final_snapshot       = false
-  final_snapshot_identifier = "${local.name_prefix}-db-final"
+  deletion_protection = false
+  skip_final_snapshot = true
 
   performance_insights_enabled = false
-
-  lifecycle {
-    prevent_destroy = true
-  }
 }
 
 # ── SSM ───────────────────────────────────────
