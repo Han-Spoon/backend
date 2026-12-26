@@ -13,6 +13,7 @@ locals {
 resource "aws_ecr_repository" "seed_loader" {
   name                 = local.seed_family
   image_tag_mutability = "IMMUTABLE"
+  force_delete         = true
 
   image_scanning_configuration { scan_on_push = true }
 }
